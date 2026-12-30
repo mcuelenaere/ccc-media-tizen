@@ -1,0 +1,58 @@
+name: CCC Media Release
+
+on:
+  release:
+    types: [published]
+  pull_request:
+    paths:
+      - 'ccc-media/**'
+      - '.github/workflows/ccc-media-release.yml'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Optional existing release tag to attach the built .wgt to'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-wgt:
+    if: github.event_name != 'release' || !startsWith(github.event.release.tag_name, 'arr-')
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build CCC Media .wgt
+        id: build
+        run: |
+          ./ccc-media/build.sh
+          wgt=$(ls -1 ccc-media/out/ccc-media-*.wgt | head -n 1)
+          sha_file="${wgt}.sha256"
+          (cd "$(dirname "$wgt")" && sha256sum "$(basename "$wgt")") > "$sha_file"
+          cat "$sha_file"
+          echo "wgt=$wgt" >> "$GITHUB_OUTPUT"
+          echo "sha_file=$sha_file" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        if: github.event_name != 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ccc-media-wgt
+          path: |
+            ${{ steps.build.outputs.wgt }}
+            ${{ steps.build.outputs.sha_file }}
+
+      - name: Attach .wgt to GitHub Release
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            "${{ steps.build.outputs.wgt }}" \
+            "${{ steps.build.outputs.sha_file }}" \
+            --clobber
