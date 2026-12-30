@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, initial-scale=1.0, user-scalable=no">
+    <title>CCC Media</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <aside id="sidebar" aria-label="Navigation">
+            <div class="brand">
+                <img src="icon.png" alt="" class="brand-icon">
+                <div class="brand-text">
+                    <div class="brand-title">CCC Media</div>
+                    <div class="brand-sub">media.ccc.de</div>
+                </div>
+            </div>
+
+            <nav class="nav-section" id="nav-primary">
+                <button class="nav-item focusable" data-nav="conference" data-acronym="40c3">
+                    <span class="nav-label">40C3 · 2026</span>
+                    <span class="nav-badge badge-accent">NEW</span>
+                </button>
+                <button class="nav-item focusable" data-nav="live">
+                    <span class="nav-label">Live Streams</span>
+                    <span class="nav-badge badge-live hidden" id="live-badge">LIVE</span>
+                </button>
+                <button class="nav-item focusable" data-nav="recent">
+                    <span class="nav-label">Recent Uploads</span>
+                </button>
+                <button class="nav-item focusable" data-nav="continue">
+                    <span class="nav-label">Continue Watching</span>
+                    <span class="nav-badge hidden" id="continue-badge">0</span>
+                </button>
+                <button class="nav-item focusable" data-nav="search">
+                    <span class="nav-label">Search All Years</span>
+                </button>
+                <button class="nav-item focusable" data-nav="all-conferences">
+                    <span class="nav-label">All Conferences</span>
+                </button>
+            </nav>
+
+            <div class="nav-heading">CONGRESS ARCHIVE</div>
+            <nav class="nav-section nav-scroll" id="nav-congresses" aria-label="Congress Archive">
+                <div class="nav-placeholder">Loading archive…</div>
+            </nav>
+
+            <div class="sidebar-hint">
+                <span>▲▼◄► Move</span>
+                <span>OK Select</span>
+                <span>BACK Return</span>
+            </div>
+        </aside>
+
+        <main id="main">
+            <header id="top-bar">
+                <div class="title-wrap">
+                    <h1 id="view-title">40C3: Model Citizens</h1>
+                    <div id="view-subtitle">Loading talks…</div>
+                </div>
+                <div id="search-box" class="hidden">
+                    <input id="search-input" class="focusable" type="text" placeholder="Search talks, speakers, topics…" autocomplete="off" spellcheck="false">
+                    <button id="search-go" class="pill-btn focusable">Search</button>
+                    <button id="search-clear" class="pill-btn focusable hidden">Clear</button>
+                </div>
+            </header>
+
+            <div id="filter-bar" class="hidden"></div>
+
+            <section id="content-scroll">
+                <div id="status-box" class="hidden"></div>
+                <div id="grid" class="card-grid"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Compact Talk Detail Overlay -->
+    <div id="detail-modal" class="overlay hidden" role="dialog" aria-modal="true">
+        <div class="detail-backdrop"></div>
+        <div id="detail-panel">
+            <button id="btn-detail-close" class="detail-close-x" aria-label="Close">✕</button>
+
+            <div class="detail-top">
+                <div class="detail-poster-wrap">
+                    <img id="detail-poster" alt="">
+                    <div id="detail-duration" class="thumb-duration"></div>
+                    <div id="detail-lang-badge" class="thumb-lang"></div>
+                </div>
+
+                <div class="detail-head">
+                    <div id="detail-conf" class="detail-conf"></div>
+                    <h2 id="detail-title"></h2>
+                    <div id="detail-subtitle" class="detail-subtitle"></div>
+                    <div id="detail-meta" class="detail-meta"></div>
+
+                    <div id="detail-actions" class="detail-actions">
+                        <button id="btn-play-primary" class="btn-primary focusable">▶ Play</button>
+                        <button id="btn-play-restart" class="btn-secondary focusable hidden">↺ Start Over</button>
+                    </div>
+
+                    <div id="detail-options" class="detail-options">
+                        <button id="opt-audio" class="opt-pill focusable hidden"></button>
+                        <button id="opt-quality" class="opt-pill focusable hidden"></button>
+                        <button id="opt-subs" class="opt-pill focusable hidden"></button>
+                        <span id="opt-loading" class="opt-status">Loading streams…</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="detail-desc" class="detail-desc focusable" tabindex="0"></div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Video Player Overlay -->
+    <div id="player-overlay" class="hidden">
+        <video id="video-el" playsinline></video>
+        <object id="av-player" type="application/avplayer" style="display:none;"></object>
+
+        <!-- Custom TV Subtitle Renderer -->
+        <div id="player-subtitles" class="hidden" aria-live="polite">
+            <div id="player-subtitles-text"></div>
+        </div>
+
+        <!-- Center Play/Pause & Seek Feedback HUD -->
+        <div id="player-center-hud" class="hidden">
+            <div id="player-center-icon"></div>
+            <div id="player-center-label"></div>
+        </div>
+
+        <div id="player-spinner" class="hidden">
+            <div class="spinner"></div>
+            <div id="player-spinner-text">Buffering…</div>
+        </div>
+
+        <div id="player-error" class="hidden">
+            <div id="player-error-msg">Playback error</div>
+            <div class="player-error-actions">
+                <button id="p-err-retry" class="btn-primary focusable">Retry</button>
+                <button id="p-err-back" class="btn-secondary focusable">Back</button>
+            </div>
+        </div>
+
+        <div id="player-osd">
+            <div class="osd-top">
+                <div class="osd-title-wrap">
+                    <div id="player-title"></div>
+                    <div id="player-meta"></div>
+                </div>
+                <div class="osd-top-right">
+                    <div id="player-live-pill" class="live-pill hidden">● LIVE</div>
+                    <div id="player-clock" class="osd-clock"></div>
+                </div>
+            </div>
+
+            <div class="osd-bottom">
+                <div id="player-progress-section">
+                    <div class="time-row">
+                        <span id="player-time-cur">0:00</span>
+                        <span id="player-time-right">0:00</span>
+                    </div>
+                    <div id="player-seekbar" class="seekbar focusable" tabindex="0" role="slider" aria-label="Seek">
+                        <div class="seekbar-track">
+                            <div id="player-buffered"></div>
+                            <div id="player-played"></div>
+                        </div>
+                        <div id="player-thumb"></div>
+                    </div>
+                </div>
+
+                <div class="osd-controls-bar">
+                    <div id="player-controls">
+                        <button id="p-play" class="osd-btn osd-btn-primary focusable">⏸ Pause</button>
+                        <button id="p-subs" class="osd-btn focusable">CC: Off</button>
+                        <button id="p-audio" class="osd-btn focusable hidden">Audio</button>
+                        <button id="p-quality" class="osd-btn focusable hidden">HD</button>
+                        <button id="p-speed" class="osd-btn focusable">1×</button>
+                        <button id="p-restart" class="osd-btn focusable">↺ Restart</button>
+                    </div>
+                    <div id="player-hint" class="osd-hint">◄► Seek · OK Play/Pause · ▲▼ Controls · BACK Hide</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        // Load Samsung Tizen webapis.js only when running on a Tizen TV (avoids 404 in desktop browser)
+        if (typeof window.tizen !== 'undefined' || /Tizen/i.test(navigator.userAgent || '')) {
+            var s = document.createElement('script');
+            s.src = '$WEBAPIS/webapis/webapis.js';
+            document.head.appendChild(s);
+        }
+    </script>
+    <script src="api.js"></script>
+    <script src="player.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
