@@ -21,10 +21,20 @@ wgt=$(ls -t out/ccc-media-*.wgt | head -n 1)
 
 ssh -T "$dest" '
 set -eu
-cli=/run/opt/tv-suite/bin/tvauth-cli
-[ -x "$cli" ] || { echo "tvauth-cli not found at $cli; run tv setup first" >&2; exit 127; }
+dir=""
 pkg="/tmp/ccc-media-install-$$.wgt"
-trap "rm -f \"$pkg\"" EXIT
+trap "rm -rf \"$dir\" \"$pkg\"" EXIT
+if [ -x /run/opt/tv-suite/bin/tvauth-cli ]; then
+    cli=/run/opt/tv-suite/bin/tvauth-cli
+elif [ -x /opt/tv-suite/bin/tvauth-cli ]; then
+    dir=$(mktemp -d /run/ccc-media-install.XXXXXX)
+    cp /opt/tv-suite/bin/tvauth-cli "$dir/tvauth-cli"
+    chmod 700 "$dir/tvauth-cli"
+    cli="$dir/tvauth-cli"
+else
+    echo "tvauth-cli not found on TV; run tv setup first" >&2
+    exit 127
+fi
 cat > "$pkg"
 chmod 644 "$pkg"
 "$cli" install wgt "$pkg"
