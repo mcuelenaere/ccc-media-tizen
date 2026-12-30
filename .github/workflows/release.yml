@@ -1,12 +1,13 @@
-name: CCC Media Release
+name: Release
 
 on:
   release:
     types: [published]
   pull_request:
     paths:
-      - 'ccc-media/**'
-      - '.github/workflows/ccc-media-release.yml'
+      - 'app/**'
+      - 'build.sh'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
     inputs:
       tag:
@@ -19,7 +20,6 @@ permissions:
 
 jobs:
   build-wgt:
-    if: github.event_name != 'release' || !startsWith(github.event.release.tag_name, 'arr-')
     runs-on: ubuntu-latest
 
     steps:
@@ -29,8 +29,8 @@ jobs:
       - name: Build CCC Media .wgt
         id: build
         run: |
-          ./ccc-media/build.sh
-          wgt=$(ls -1 ccc-media/out/ccc-media-*.wgt | head -n 1)
+          ./build.sh
+          wgt=$(ls -1 out/ccc-media-*.wgt | head -n 1)
           sha_file="${wgt}.sha256"
           (cd "$(dirname "$wgt")" && sha256sum "$(basename "$wgt")") > "$sha_file"
           cat "$sha_file"
