@@ -2,7 +2,7 @@
 <widget xmlns="http://www.w3.org/ns/widgets"
         xmlns:tizen="http://tizen.org/ns/widgets"
         id="http://maurus.be/cccmedia"
-        version="0.2.2"
+        version="0.2.3"
         viewmodes="maximized">
     <tizen:application id="mCccMedia0.CCCMedia" package="mCccMedia0" required_version="4.0"/>
     <author href="https://github.com/mcuelenaere/ccc-media-tizen">Maurus Cuelenaere</author>
