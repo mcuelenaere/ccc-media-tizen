@@ -31,20 +31,15 @@ jobs:
         run: |
           ./build.sh
           wgt=$(ls -1 out/ccc-media-*.wgt | head -n 1)
-          sha_file="${wgt}.sha256"
-          (cd "$(dirname "$wgt")" && sha256sum "$(basename "$wgt")") > "$sha_file"
-          cat "$sha_file"
+          sha256sum "$wgt"
           echo "wgt=$wgt" >> "$GITHUB_OUTPUT"
-          echo "sha_file=$sha_file" >> "$GITHUB_OUTPUT"
 
       - name: Upload workflow artifact
         if: github.event_name != 'release'
         uses: actions/upload-artifact@v4
         with:
           name: ccc-media-wgt
-          path: |
-            ${{ steps.build.outputs.wgt }}
-            ${{ steps.build.outputs.sha_file }}
+          path: ${{ steps.build.outputs.wgt }}
 
       - name: Attach .wgt to GitHub Release
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.tag != '')
@@ -54,5 +49,4 @@ jobs:
         run: |
           gh release upload "$RELEASE_TAG" \
             "${{ steps.build.outputs.wgt }}" \
-            "${{ steps.build.outputs.sha_file }}" \
             --clobber
